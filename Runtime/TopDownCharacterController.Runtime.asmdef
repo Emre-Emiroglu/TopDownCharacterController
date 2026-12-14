@@ -2,7 +2,7 @@
     "name": "TopDownCharacterController.Runtime",
     "rootNamespace": "TopDownCharacterController.Runtime",
     "references": [
-        "GUID:15bff83618aabf84295cbe327916f6a6",
+        "ModelViewMediatorController.Runtime",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

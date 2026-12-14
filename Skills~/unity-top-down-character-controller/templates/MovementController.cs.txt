@@ -1,0 +1,56 @@
+using TopDownCharacterController.Runtime.Controllers.Movement;
+using TopDownCharacterController.Runtime.Data;
+using TopDownCharacterController.Runtime.Models;
+using TopDownCharacterController.Runtime.Views;
+using UnityEngine;
+
+namespace __NAMESPACE__
+{
+    /// <summary>
+    /// __MOVEMENT__ movement for the top-down character. Reads <c>Model.MoveInput</c>, smooths the velocity with the
+    /// settings' <c>TransformMovementMethod</c> and moves the view. Called once per frame from <c>Mediator.Tick()</c>.
+    /// </summary>
+    public sealed class __MOVEMENT__MovementController : MovementController
+    {
+        #region Fields
+        private Vector3 _currentVelocity;
+        #endregion
+
+        #region Constructor
+        /// <summary>
+        /// Initializes the controller with the shared model and view.
+        /// </summary>
+        /// <param name="model">Shared runtime state providing move input and settings.</param>
+        /// <param name="view">MonoBehaviour whose components are moved.</param>
+        public __MOVEMENT__MovementController(TopDownCharacterModel model, TopDownCharacterView view) : base(model,
+            view) { }
+        #endregion
+
+        #region Executes
+        /// <summary>
+        /// Applies one frame of movement.
+        /// </summary>
+        /// <param name="parameters">Not used.</param>
+        public override void Execute(params object[] parameters)
+        {
+            TopDownCharacterSettings settings = Model.Settings;
+
+            Vector2 moveInput = Model.MoveInput;
+
+            Vector3 direction = moveInput.sqrMagnitude >= settings.MinimumMovementMagnitude
+                ? new Vector3(moveInput.x, 0f, moveInput.y) // TODO: change the direction here (camera-relative, etc.)
+                : Vector3.zero;
+
+            float timeFactor = GetTimeFactor();
+
+            _currentVelocity = ResolveVector3(_currentVelocity, direction * settings.MovementSpeed, timeFactor);
+
+            if (_currentVelocity.sqrMagnitude < Mathf.Epsilon)
+                return;
+
+            // TODO: move with View.CharacterController / View.Rb instead when the character uses one.
+            View.transform.position += _currentVelocity * timeFactor;
+        }
+        #endregion
+    }
+}
