@@ -1,0 +1,46 @@
+using TopDownCharacterController.Runtime.Controllers.Rotation;
+using TopDownCharacterController.Runtime.Data;
+using TopDownCharacterController.Runtime.Models;
+using TopDownCharacterController.Runtime.Views;
+using UnityEngine;
+
+namespace __NAMESPACE__
+{
+    /// <summary>
+    /// __ROTATION__ rotation for the top-down character. Computes a flat world direction and turns the view toward
+    /// it with the settings' <c>RotationMethod</c> and <c>RotationSpeed</c>.
+    /// </summary>
+    public sealed class __ROTATION__RotationController : RotationController
+    {
+        #region Constructor
+        /// <summary>
+        /// Initializes the controller with the shared model and view.
+        /// </summary>
+        /// <param name="model">Shared runtime state providing look input and settings.</param>
+        /// <param name="view">MonoBehaviour whose Transform rotation is updated each frame.</param>
+        public __ROTATION__RotationController(TopDownCharacterModel model, TopDownCharacterView view) : base(model,
+            view) { }
+        #endregion
+
+        #region Executes
+        /// <summary>
+        /// Applies one frame of rotation. Skips frames whose direction is below <c>MinimumRotationMagnitude</c>.
+        /// </summary>
+        /// <param name="parameters">Not used.</param>
+        public override void Execute(params object[] parameters)
+        {
+            TopDownCharacterSettings settings = Model.Settings;
+            Transform viewTransform = View.transform;
+
+            Vector2 lookInput = Model.LookInput;
+            Vector3 direction = new Vector3(lookInput.x, 0f, lookInput.y); // TODO: compute the direction to face
+
+            if (direction.sqrMagnitude < Mathf.Max(settings.MinimumRotationMagnitude, Mathf.Epsilon))
+                return;
+
+            viewTransform.rotation = ApplyRotationAlgorithm(viewTransform.rotation, Quaternion.LookRotation(direction),
+                settings.RotationMethod, settings.RotationSpeed, GetTimeFactor());
+        }
+        #endregion
+    }
+}

@@ -1,0 +1,93 @@
+using TopDownCharacterController.Runtime.Controllers.Input;
+using TopDownCharacterController.Runtime.Controllers.Movement;
+using TopDownCharacterController.Runtime.Controllers.Rotation;
+using TopDownCharacterController.Runtime.Data;
+using TopDownCharacterController.Runtime.Enums;
+using TopDownCharacterController.Runtime.Models;
+using TopDownCharacterController.Runtime.Views;
+using UnityEngine;
+
+namespace __NAMESPACE__
+{
+    /// <summary>
+    /// Project-side composition root for the __FEATURE__ character. Builds the same MVMC stack as
+    /// <c>TopDownCharacterManager</c>, but finds the camera at runtime, lets you plug in custom controllers
+    /// and exposes the model and a pause switch. Do not add a <c>TopDownCharacterManager</c> to the same character.
+    /// </summary>
+    public sealed class __FEATURE__Installer : MonoBehaviour
+    {
+        #region Fields
+        [Header("__FEATURE__ Installer Fields")]
+        [SerializeField] private TopDownCharacterSettings settings;
+        [SerializeField] private TopDownCharacterView view;
+        [Tooltip("Optional. Falls back to Camera.main (needed for MouseBased rotation).")]
+        [SerializeField] private Camera gameCamera;
+        private TopDownCharacterModel _model;
+        private TopDownCharacterMediator _mediator;
+        private bool _isControlEnabled = true;
+        #endregion
+
+        #region Getters
+        /// <summary>Current move/look input of the character; null before Awake.</summary>
+        public TopDownCharacterModel Model => _model;
+        /// <summary>Whether the character currently reacts to input.</summary>
+        public bool IsControlEnabled => _isControlEnabled;
+        #endregion
+
+        #region Core
+        private void Awake()
+        {
+            if (!gameCamera)
+                gameCamera = Camera.main;
+
+            _model = new TopDownCharacterModel(settings);
+
+            InputController inputController = CreateInputController();
+            MovementController movementController = CreateMovementController();
+            RotationController rotationController = CreateRotationController();
+
+            _mediator = new TopDownCharacterMediator(_model, view, inputController, movementController,
+                rotationController);
+        }
+        private void OnEnable() => _mediator?.Initialize();
+        private void OnDisable() => _mediator?.Dispose();
+        private void Update()
+        {
+            if (_isControlEnabled)
+                _mediator?.Tick();
+        }
+        #endregion
+
+        #region Executes
+        /// <summary>
+        /// Turns player control on or off (e.g. pause menu, cutscene). Also stops a Rigidbody from sliding.
+        /// </summary>
+        /// <param name="isEnabled">True to react to input again.</param>
+        public void SetControlEnabled(bool isEnabled)
+        {
+            _isControlEnabled = isEnabled;
+
+            if (!isEnabled && view.Rb && !view.Rb.isKinematic)
+                view.Rb.linearVelocity = Vector3.zero;
+        }
+        private InputController CreateInputController() => settings.InputType switch
+        {
+            InputType.Console => new ConsoleInputController(_model, view, settings.MoveAction, settings.LookAction),
+            InputType.Mobile => new MobileInputController(_model, view, settings.MoveAction, settings.LookAction),
+            _ => new PcInputController(_model, view, settings.MoveAction, settings.LookAction)
+        };
+        private MovementController CreateMovementController() => settings.MovementType switch
+        {
+            MovementType.Physic => new PhysicMovementController(_model, view),
+            MovementType.CharacterController => new CharacterControllerMovementController(_model, view),
+            _ => new TransformMovementController(_model, view)
+        };
+        private RotationController CreateRotationController() => settings.RotationType switch
+        {
+            RotationType.MouseBased => new MouseBasedRotationController(_model, view, gameCamera),
+            RotationType.JoystickDelta => new JoystickBasedRotationController(_model, view),
+            _ => new DirectionBasedRotationController(_model, view)
+        };
+        #endregion
+    }
+}

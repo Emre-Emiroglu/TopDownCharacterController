@@ -1,0 +1,41 @@
+using TopDownCharacterController.Runtime.Controllers.Input;
+using TopDownCharacterController.Runtime.Models;
+using TopDownCharacterController.Runtime.Views;
+using UnityEngine.InputSystem;
+
+namespace __NAMESPACE__
+{
+    /// <summary>
+    /// __INPUT__ input for the top-down character. Uses the actions passed in (e.g. the settings asset's
+    /// Move/Look actions or an InputActionReference) and adds default bindings only when they have none.
+    /// </summary>
+    public sealed class __INPUT__InputController : InputController
+    {
+        #region Constructor
+        /// <summary>
+        /// Keeps the given actions; falls back to new actions with default bindings when they are null or unbound.
+        /// </summary>
+        /// <param name="model">Shared runtime state of the character.</param>
+        /// <param name="view">MonoBehaviour providing component references.</param>
+        /// <param name="moveAction">Value/Vector2 action for movement.</param>
+        /// <param name="lookAction">Value/Vector2 action for look (stick direction, or mouse position for MouseBased).</param>
+        public __INPUT__InputController(TopDownCharacterModel model, TopDownCharacterView view,
+            InputAction moveAction, InputAction lookAction) : base(model, view, moveAction, lookAction)
+        {
+            if (MoveAction is not { bindings: { Count: > 0 } })
+            {
+                MoveAction = new InputAction("Move", InputActionType.Value);
+                MoveAction.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
+                    .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+                MoveAction.AddBinding("<Gamepad>/leftStick");
+            }
+
+            if (LookAction is not { bindings: { Count: > 0 } })
+            {
+                LookAction = new InputAction("Look", InputActionType.Value);
+                LookAction.AddBinding("<Gamepad>/rightStick");
+            }
+        }
+        #endregion
+    }
+}
