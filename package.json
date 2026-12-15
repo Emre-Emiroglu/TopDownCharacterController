@@ -1,6 +1,6 @@
 {
   "name": "com.emreemiroglu.topdowncharactercontroller",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "displayName": "TopDownCharacterController",
   "description": "Modular, cross-platform top-down character controller built on MVMC. Supports Transform / Rigidbody / CharacterController movement, DirectionBased / MouseBased / JoystickDelta rotation, and PC / Console / Mobile input via the Unity Input System. Ships with an AI agent skill.",
   "author": {
